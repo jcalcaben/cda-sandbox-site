@@ -115,3 +115,174 @@
     grid-column: 1 / span 2;
   }
 }
+
+/*
+ * Venia product page (https://venia.magento.com/stretch-belt-with-leather-clasp.html):
+ * additive styling of the PDP drop-in markup.
+ */
+.product-details .product-details__right-column {
+  color: var(--venia-gray-900);
+  font-family: var(--body-font-family);
+}
+
+.product-details .product-details__header {
+  margin-bottom: 0;
+}
+
+.product-details .pdp-header__title {
+  color: var(--venia-gray-900);
+  font: 400 24px/36px var(--body-font-family);
+}
+
+.product-details .product-details__price {
+  margin-top: 8px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--venia-gray-300);
+}
+
+.product-details .pdp-price__amount {
+  font: 400 16px/24px var(--body-font-family);
+}
+
+.product-details .pdp-price__amount-special {
+  color: var(--venia-gray-900);
+}
+
+.product-details .product-details__configuration {
+  gap: 24px;
+  margin-top: 24px;
+}
+
+/* option and attribute titles: Venia's 600 16px section labels */
+.product-details .pdp-swatches__field__label,
+.product-details .pdp-attributes {
+  margin-bottom: 16px;
+  color: var(--venia-gray-900);
+  font: 600 16px/24px var(--body-font-family);
+}
+
+.product-details .pdp-attributes ul,
+.product-details .pdp-attributes li {
+  font-weight: 400;
+}
+
+.product-details .product-details__options .dropin-picker__select {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 40px 0 16px;
+  border: 2px solid var(--venia-gray-600);
+  border-radius: 6px;
+  box-shadow: none;
+  color: var(--venia-gray-900);
+  font: 400 16px/normal var(--body-font-family);
+}
+
+/* text swatches (shown when the store sets the option as a swatch): 48px tiles */
+.product-details .pdp-swatches .dropin-text-swatch__label {
+  min-width: 48px;
+  height: 48px;
+  border: 1px solid var(--venia-gray-800, #1f2937);
+  border-radius: 2px;
+}
+
+/* quantity: 64 x 40px field between 32px round buttons */
+.product-details .dropin-incrementer__content {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;
+  height: auto;
+  border: 0;
+  background: none;
+}
+
+.product-details .dropin-incrementer__input {
+  box-sizing: border-box;
+  width: 64px;
+  height: 40px;
+  border: 2px solid var(--venia-gray-600);
+  border-radius: 6px;
+  background-color: #fff;
+  color: var(--venia-gray-900);
+  font: 400 16px/24px var(--body-font-family);
+  text-align: center;
+}
+
+.product-details .dropin-incrementer__button-container {
+  display: flex;
+  margin: 0;
+}
+
+.product-details .dropin-incrementer__decrease-button,
+.product-details .dropin-incrementer__increase-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid var(--venia-gray-400);
+  border-radius: 9999px;
+  background-color: #fff;
+  color: var(--venia-gray-900);
+}
+
+.product-details .dropin-incrementer__decrease-button:disabled {
+  opacity: 0.5;
+}
+
+/* add to cart: Venia's 160 x 40px brand pill, text only, with the wishlist heart beside it */
+.product-details .product-details__buttons {
+  grid-template-columns: auto auto;
+  justify-content: start;
+  align-items: center;
+  gap: 24px;
+}
+
+.product-details .product-details__buttons__add-to-cart .dropin-button {
+  min-width: 160px;
+  height: 40px;
+  padding: 9px 24px 7px;
+  border: 2px solid var(--venia-brand-600);
+  border-radius: 9999px;
+  background-color: var(--venia-brand-600);
+  color: #fff;
+  font: 700 14px/17.5px var(--body-font-family);
+  text-transform: uppercase;
+}
+
+.product-details .product-details__buttons__add-to-cart .dropin-button:focus-visible {
+  outline: none;
+  box-shadow: -6px 6px 0 0 var(--venia-brand-100);
+}
+
+.product-details .product-details__buttons__add-to-cart .dropin-button:disabled {
+  border-color: var(--venia-gray-400);
+  background-color: var(--venia-gray-400);
+  color: #fff;
+}
+
+.product-details .product-details__buttons__add-to-cart .dropin-button:hover:not(:disabled) {
+  border-color: var(--venia-brand-800);
+  background-color: var(--venia-brand-800);
+}
+
+.product-details .product-details__buttons__add-to-cart .dropin-button .dropin-icon {
+  display: none;
+}
+
+.product-details .product-details__buttons__add-to-wishlist .dropin-iconButton {
+  color: var(--venia-gray-900);
+}
+
+@media (min-width: 900px) {
+  /* Venia: gallery on the left half, details over the last 5 of 12 columns */
+  .product-details .product-details__right-column {
+    grid-column: 8 / span 5;
+    padding-top: 64px;
+  }
+
+  .product-details .product-details__configuration {
+    margin-top: 24px;
+  }
+}

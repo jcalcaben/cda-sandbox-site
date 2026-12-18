@@ -1,0 +1,16 @@
+{
+  "type": "da",
+  "sites": {
+    "cda-sandbox-site": {
+      "previewOrg": "jcalcaben",
+      "previewSite": "cda-sandbox-site",
+      "contentHostUrl": "https://content.da.live/jcalcaben/cda-sandbox-site/"
+    },
+    "5tvk3xwi9bxfiubncyeydh": {
+      "previewOrg": "aem-commercelab",
+      "previewSite": "5tvk3xwi9bxfiubncyeydh",
+      "contentHostUrl": "https://api.aem.live/aem-commercelab/sites/5tvk3xwi9bxfiubncyeydh/source/",
+      "libraryUrl": "https://main--sta-boilerplate--aemdemos.aem.page/tools/sidekick/library.json"
+    }
+  }
+}

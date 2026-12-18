@@ -1,123 +1,448 @@
+/*
+ * Product list page: product discovery drop-in containers (Facets, SortBy, SearchResults,
+ * Pagination) styled after https://venia.magento.com/venia-accessories/venia-belts.html.
+ * Additive styling of the drop-in markup only; the containers render their own DOM.
+ */
+
+/* Category title (default content in the block's section): centred, light 24px */
+main > .section.product-list-page-container {
+  padding-top: 16px;
+}
+
+main > .section.product-list-page-container > .default-content-wrapper h1 {
+  margin: 0;
+  padding: 0 8px 16px;
+  color: var(--venia-gray-900);
+  font-family: var(--body-font-family);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 33px;
+  text-align: center;
+}
 
 .block.product-list-page .search__wrapper {
-    display: grid;
-    margin-block: var(--spacing-small);
-    grid-template-areas:
-        "result-info"
-        "view-facets"
-        "facets"
-        "product-sort"
-        "product-list"
-        "pagination";
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'result-info result-info'
+    'view-facets product-sort'
+    'facets facets'
+    'product-list product-list'
+    'pagination pagination';
+  gap: 16px 8px;
+  align-items: center;
+  margin-block: 16px 32px;
+  color: var(--venia-gray-900);
+  font-family: var(--body-font-family);
 }
 
 .block.product-list-page .search__result-info {
-    grid-area: result-info;
-    align-self: center;
-    margin-block-end: var(--spacing-small);
+  grid-area: result-info;
+  font-size: 16px;
+  line-height: 20px;
+  text-align: center;
 }
 
 .block.product-list-page .search__result-info strong {
-    font-weight: 600;
+  font-weight: 600;
 }
 
+/* Phones: Venia's outlined pill buttons (100 x 40px), centred side by side */
 .block.product-list-page .search__view-facets {
-    grid-area: view-facets;
-    margin-block-end: var(--spacing-small);
+  grid-area: view-facets;
+  justify-self: end;
 }
 
 .block.product-list-page .search__view-facets button {
-    justify-content: start;
-    width: 100%;
-    position: relative;
+  position: relative;
+  justify-content: center;
+  min-width: 100px;
+  height: 40px;
+  padding: 0 24px;
+  border: 2px solid var(--venia-gray-700);
+  border-radius: 9999px;
+  background-color: #fff;
+  color: var(--venia-gray-700);
+  font: 700 14px/17.5px var(--body-font-family);
+  text-transform: uppercase;
+}
+
+.block.product-list-page .search__view-facets button .dropin-icon {
+  display: none;
 }
 
 .block.product-list-page .search__view-facets button[data-count]::after {
-    align-items: center;
-    background-color: var(--color-brand-700);
-    border-radius: 50%;
-    color: var(--color-neutral-100);
-    content: attr(data-count);
-    display: flex;
-    font-size: 0.8em;
-    height: 1.75em;
-    justify-content: center;
-    line-height: 1;
-    position: absolute;
-    right: 0.5em;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 1.75em;
-}
-
-.block.product-list-page .search__facets {
-    grid-area: facets;
-    margin-block-end: var(--spacing-small);
-    display: none;
-}
-
-.block.product-list-page .search__facets--visible {
-    display: block;
+  align-items: center;
+  background-color: var(--venia-brand-600);
+  border-radius: 50%;
+  color: #fff;
+  content: attr(data-count);
+  display: flex;
+  font-size: 0.8em;
+  height: 1.75em;
+  justify-content: center;
+  line-height: 1;
+  position: absolute;
+  right: -0.75em;
+  top: -0.75em;
+  width: 1.75em;
 }
 
 .block.product-list-page .search__product-sort {
-    grid-area: product-sort;
-    margin-block-end: var(--spacing-small);
+  grid-area: product-sort;
+  justify-self: start;
 }
 
+.block.product-list-page .search__product-sort .dropin-picker {
+  width: 150px;
+}
+
+.block.product-list-page .search__product-sort .dropin-picker__select {
+  box-sizing: border-box;
+  height: 40px;
+  padding: 0 40px 0 20px;
+  border: 2px solid var(--venia-gray-700);
+  border-radius: 9999px;
+  background-color: #fff;
+  box-shadow: none;
+  color: var(--venia-gray-700);
+  font-family: var(--body-font-family);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 24px;
+}
+
+.block.product-list-page .search__product-sort .dropin-picker__select:focus {
+  outline: none;
+  box-shadow: -6px 6px 0 0 var(--venia-brand-100);
+}
+
+/* The floating "Sort By" label stays for assistive tech; the source shows the value only */
+.block.product-list-page .search__product-sort .dropin-picker__floatingLabel {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.block.product-list-page .search__product-sort .dropin-picker__chevronDown {
+  color: var(--venia-gray-700);
+}
+
+/* Filters panel: hidden on phones until the filter button opens it */
+.block.product-list-page .search__facets-panel {
+  grid-area: facets;
+  align-self: start;
+}
+
+.block.product-list-page .search__facets-title {
+  display: none;
+  margin: 0 0 12px;
+  color: var(--venia-gray-900);
+  font-family: var(--body-font-family);
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 20px;
+}
+
+.block.product-list-page .search__facets {
+  display: none;
+}
+
+.block.product-list-page .search__facets--visible {
+  display: block;
+}
+
+.block.product-list-page .product-discovery-facet {
+  margin: 0;
+  padding: 0 0 32px;
+  border-top: 2px solid var(--venia-gray-300);
+  border-bottom: 0;
+}
+
+.block.product-list-page .product-discovery-facet__header {
+  display: flex;
+  align-items: center;
+  min-height: 50px;
+  margin: 0;
+  color: var(--venia-gray-900);
+  font: 400 16px/24px var(--body-font-family);
+}
+
+.block.product-list-page .product-discovery-facet__bucket + .product-discovery-facet__bucket {
+  margin-top: 12px;
+}
+
+.block.product-list-page .product-discovery-facet .dropin-checkbox {
+  gap: 6px;
+  align-items: center;
+}
+
+/* Venia: label text starts 30px after the box's left edge */
+.block.product-list-page .product-discovery-facet .dropin-checkbox__label {
+  margin-inline-start: 8px;
+  color: var(--venia-gray-900);
+  font: 400 16px/24px var(--body-font-family);
+}
+
+.block.product-list-page .product-discovery-facet .dropin-checkbox__checkbox-icon {
+  flex: none;
+}
+
+/* Venia: 24px square box, 2px gray-600 outline, 2px corners */
+.block.product-list-page .product-discovery-facet .dropin-checkbox__box {
+  box-sizing: border-box;
+  flex: none;
+  width: 24px;
+  min-width: 24px;
+  height: 24px;
+  border: 2px solid var(--venia-gray-600);
+  border-radius: 2px;
+}
+
+/* Product tiles: Venia gallery items (same look as the homepage product carousel) */
 .block.product-list-page .search__product-list {
-    grid-area: product-list;
-    margin-block-end: var(--spacing-small);
+  grid-area: product-list;
+  align-self: start;
+}
+
+.block.product-list-page .product-discovery-product-list__grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.block.product-list-page .dropin-product-item-card {
+  display: grid;
+  grid-template-columns: 100%;
+  align-content: start;
+  row-gap: 8px;
+  min-width: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+
+.block.product-list-page .dropin-product-item-card__image-container,
+.block.product-list-page .dropin-product-item-card__image {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.block.product-list-page .dropin-product-item-card__image a {
+  display: block;
+}
+
+.block.product-list-page .dropin-product-item-card__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.block.product-list-page .dropin-product-item-card__content {
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 8px 0;
+  margin: 0;
+  padding: 0;
+}
+
+.block.product-list-page .dropin-product-item-card__title,
+.block.product-list-page .dropin-product-item-card__title a:any-link {
+  margin: 0;
+  color: var(--venia-gray-900);
+  font: 600 16px/24px var(--body-font-family);
+  text-decoration: none;
+}
+
+.block.product-list-page .dropin-product-item-card__price,
+.block.product-list-page .dropin-product-item-card__price a:any-link,
+.block.product-list-page .dropin-product-item-card__price .dropin-price {
+  margin: 0;
+  color: var(--venia-gray-900);
+  font: 400 16px/24px var(--body-font-family);
+  text-decoration: none;
+}
+
+.block.product-list-page .dropin-product-item-card__action {
+  margin: 0;
+}
+
+/* Actions: Venia splits the tile 212 / 114px (16px gap) between add to cart and wishlist */
+.block.product-list-page .product-discovery-product-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 13fr) minmax(48px, 7fr);
+  align-items: center;
+  column-gap: 16px;
+  min-height: 48px;
+}
+
+.block.product-list-page .product-discovery-product-actions__add-to-cart {
+  min-width: 0;
+}
+
+.block.product-list-page .product-discovery-product-actions__add-to-cart .dropin-button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 0;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 24px;
+  border: 2px solid var(--venia-brand-600);
+  border-radius: 9999px;
+  background-color: var(--venia-brand-600);
+  color: #fff;
+  font: 700 14px/17.5px var(--body-font-family);
+  letter-spacing: normal;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.256s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.256s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.block.product-list-page .product-discovery-product-actions__add-to-cart .dropin-button:hover {
+  border-color: var(--venia-brand-800);
+  background-color: var(--venia-brand-800);
+  color: #fff;
+  text-decoration: none;
+}
+
+.block.product-list-page .product-discovery-product-actions__add-to-cart .dropin-button:focus-visible {
+  outline: none;
+  box-shadow: -6px 6px 0 0 var(--venia-brand-100);
+}
+
+.block.product-list-page .product-discovery-product-actions__add-to-cart .dropin-button .dropin-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Below 480px Venia shows the cart icon only; the label stays available to assistive tech */
+.block.product-list-page .product-discovery-product-actions__add-to-cart .dropin-button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.block.product-list-page .product-discovery-product-actions__wishlist-toggle .dropin-iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-width: 48px;
+  height: 48px;
+  padding: 0;
+  color: var(--venia-gray-900);
+}
+
+.block.product-list-page .product-discovery-product-actions__wishlist-toggle .dropin-iconButton .dropin-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--venia-gray-900);
 }
 
 .block.product-list-page .search__pagination {
-    grid-area: pagination;
-    margin-block-end: var(--spacing-small);
-}
-
-.block.product-list-page .product-discovery-product-actions {
-    display: flex;
-    flex-direction: row;
-    gap: var(--spacing-xxsmall);
+  grid-area: pagination;
 }
 
 /* Empty State */
-
 .block.product-list-page.product-list-page--empty .search__wrapper {
-    grid-template-areas:
-        "product-list";
-    grid-template-columns: 1fr;
+  grid-template-areas: 'product-list';
+  grid-template-columns: 1fr;
 }
 
 .block.product-list-page.product-list-page--empty .search__result-info,
 .block.product-list-page.product-list-page--empty .search__view-facets,
-.block.product-list-page.product-list-page--empty .search__facets,
+.block.product-list-page.product-list-page--empty .search__facets-panel,
 .block.product-list-page.product-list-page--empty .search__product-sort,
 .block.product-list-page.product-list-page--empty .search__pagination {
-    display: none;
+  display: none;
 }
 
-/* Media Queries */
-@media only screen and (min-width: 768px) {
-    .block.product-list-page .search__wrapper {
-        grid-template-areas:
-            "result-info product-sort"
-            "facets product-list"
-            ". pagination";
-        grid-template-columns: 270px 1fr;
-    }
+@media (min-width: 480px) {
+  .block.product-list-page .product-discovery-product-actions__add-to-cart .dropin-button .dropin-icon {
+    display: none;
+  }
 
-    .block.product-list-page .search__view-facets {
-        display: none;
-    }
+  .block.product-list-page .product-discovery-product-actions__add-to-cart .dropin-button span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
 
-    .block.product-list-page .search__facets {
-        display: unset;
-        margin-right: var(--spacing-small);
-    }
+@media (min-width: 900px) {
+  /* Venia desktop: full-width 16px gutters, 325px filter sidebar beside the gallery */
+  main > .section.product-list-page-container > div {
+    max-width: none;
+    padding: 0 16px;
+  }
 
-    .block.product-list-page .search__product-sort {
-        display: flex;
-        justify-content: flex-end;
-    }
+  .block.product-list-page .search__wrapper {
+    grid-template-columns: 325px minmax(0, 1fr) auto;
+    grid-template-areas:
+      '. result-info product-sort'
+      'facets product-list product-list'
+      'facets pagination pagination';
+    gap: 24px 0;
+    margin-block: 0 48px;
+  }
+
+  .block.product-list-page .search__result-info {
+    text-align: start;
+  }
+
+  /* Desktop sort: Venia's 178 x 44px outlined button with 6px corners */
+  .block.product-list-page .search__product-sort {
+    justify-self: end;
+  }
+
+  .block.product-list-page .search__product-sort .dropin-picker {
+    width: 178px;
+  }
+
+  .block.product-list-page .search__product-sort .dropin-picker__select {
+    height: 44px;
+    padding: 9px 40px 7px 24px;
+    border-color: var(--venia-gray-500);
+    border-radius: 6px;
+  }
+
+  .block.product-list-page .product-discovery-product-list__grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .block.product-list-page .search__view-facets {
+    display: none;
+  }
+
+  .block.product-list-page .search__facets-panel {
+    grid-row: 2 / span 2;
+    padding: 16px 16px 0;
+  }
+
+  .block.product-list-page .search__facets-title {
+    display: block;
+    padding-left: 4px;
+  }
+
+  .block.product-list-page .search__facets {
+    display: block;
+  }
 }

@@ -1,0 +1,91 @@
+{
+  "templates": [
+    {
+      "name": "home",
+      "urls": [
+        "https://venia.magento.com/"
+      ],
+      "representativeUrl": "https://venia.magento.com/",
+      "description": "Venia storefront homepage: hero slider, category callouts, promo banners, Top Sellers product carousel",
+      "blocks": [
+        {
+          "name": "carousel-hero",
+          "instances": [
+            ".venia-home-slider"
+          ]
+        },
+        {
+          "name": "cards-overlay",
+          "instances": [
+            ".venia-home-row-1 > div > div:nth-child(2)"
+          ]
+        },
+        {
+          "name": "columns-feature",
+          "instances": [
+            ".venia-home-row-1 > div > div:nth-child(3)"
+          ]
+        },
+        {
+          "name": "columns-banner",
+          "instances": [
+            ".venia-home-row-1 > div > div:nth-child(4)"
+          ]
+        },
+        {
+          "name": "product-carousel",
+          "instances": [
+            ".venia-home-products"
+          ]
+        }
+      ],
+      "urlPattern": "/",
+      "sections": [
+        {
+          "id": "rc3",
+          "name": "Hero and promotional banners",
+          "selector": [
+            "article.cms-root-KW0 > div.richContent-root-CMO:nth-of-type(2)"
+          ],
+          "style": null,
+          "blocks": [
+            "carousel-hero",
+            "cards-overlay",
+            "columns-feature",
+            "columns-banner"
+          ],
+          "defaultContent": []
+        },
+        {
+          "id": "rc4",
+          "name": "Top Sellers heading",
+          "selector": [
+            "article.cms-root-KW0 > div.richContent-root-CMO:nth-of-type(3)",
+            ".venia-home-row-2"
+          ],
+          "style": "centered",
+          "blocks": [],
+          "defaultContent": [
+            ".venia-home-row-2 h2"
+          ]
+        },
+        {
+          "id": "rc5",
+          "name": "Top Sellers product carousel",
+          "selector": [
+            "article.cms-root-KW0 > div.richContent-root-CMO:nth-of-type(4)",
+            ".venia-home-products"
+          ],
+          "style": null,
+          "blocks": [
+            "product-carousel"
+          ],
+          "defaultContent": []
+        }
+      ]
+    }
+  ],
+  "metadata": {
+    "projectType": "da"
+  }
+}

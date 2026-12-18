@@ -1,0 +1,12 @@
+{
+  "variantName": "carousel-hero",
+  "baseBlock": "carousel",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": "White page band holding the hero slider, category callouts and two promo banners; spacing between rows only, no background change at section level (dark panel belongs to the columns block cell).",
+  "contentPattern": "Hero slider (slick, 2 dot indicators). Slide 1: full-width background photo venia-hero1.jpg on light grey, H2 'Shop the New Outerwear Collection', paragraph, CTA 'Shop Now' -> /shop-the-look.html. Slide 2 is empty in the source (no image, no text).",
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Full-width homepage hero slider. One row per slide: cell 1 background image, cell 2 heading, copy and CTA link. Empty rows are dropped at render time.",
+  "reuseGuidance": "Use for full-bleed promotional sliders with text over a photo. For a single static banner prefer hero.",
+  "sourceUrl": "https://venia.magento.com/"
+}

@@ -6,14 +6,10 @@ import Pagination from '@dropins/storefront-product-discovery/containers/Paginat
 import { render as provider } from '@dropins/storefront-product-discovery/render.js';
 import { Button, Icon, provider as UI } from '@dropins/tools/components.js';
 import { search } from '@dropins/storefront-product-discovery/api.js';
-// Wishlist Dropin
-import { WishlistToggle } from '@dropins/storefront-wishlist/containers/WishlistToggle.js';
-import { render as wishlistRender } from '@dropins/storefront-wishlist/render.js';
-// Cart Dropin
-import * as cartApi from '@dropins/storefront-cart/api.js';
-import { tryRenderAemAssetsImage } from '@dropins/tools/lib/aem/assets.js';
 // Event Bus
 import { events } from '@dropins/tools/event-bus.js';
+// Shared product tile slots (image, add to cart, wishlist)
+import getProductTileSlots from '../../scripts/components/product-tile-slots.js';
 // AEM
 import { readBlockConfig } from '../../scripts/aem.js';
 import { fetchPlaceholders, getProductLink } from '../../scripts/commerce.js';
@@ -21,7 +17,6 @@ import { getSearchStateFromUrl, applySearchStateToUrl } from './search-url.js';
 
 // Initializers
 import '../../scripts/initializers/search.js';
-import '../../scripts/initializers/wishlist.js';
 
 export default async function decorate(block) {
   const labels = await fetchPlaceholders();
@@ -33,7 +28,10 @@ export default async function decorate(block) {
     <div class="search__wrapper">
       <div class="search__result-info"></div>
       <div class="search__view-facets"></div>
-      <div class="search__facets"></div>
+      <div class="search__facets-panel">
+        <h2 class="search__facets-title"></h2>
+        <div class="search__facets"></div>
+      </div>
       <div class="search__product-sort"></div>
       <div class="search__product-list"></div>
       <div class="search__pagination"></div>
@@ -43,6 +41,7 @@ export default async function decorate(block) {
   const $resultInfo = fragment.querySelector('.search__result-info');
   const $viewFacets = fragment.querySelector('.search__view-facets');
   const $facets = fragment.querySelector('.search__facets');
+  fragment.querySelector('.search__facets-title').textContent = labels.Global?.Filters || '';
   const $productSort = fragment.querySelector('.search__product-sort');
   const $productList = fragment.querySelector('.search__product-list');
   const $pagination = fragment.querySelector('.search__pagination');
@@ -98,28 +97,6 @@ export default async function decorate(block) {
     });
   }
 
-  const getAddToCartButton = (product) => {
-    if (product.typename === 'ComplexProductView') {
-      const button = document.createElement('div');
-      UI.render(Button, {
-        children: labels.Global?.AddProductToCart,
-        icon: Icon({ source: 'Cart' }),
-        href: getProductLink(product.urlKey, product.sku),
-        variant: 'primary',
-      })(button);
-      return button;
-    }
-    const button = document.createElement('div');
-    UI.render(Button, {
-      children: labels.Global?.AddProductToCart,
-      icon: Icon({ source: 'Cart' }),
-      onClick: () => cartApi.addProductsToCart([{ sku: product.sku, quantity: 1 }]),
-      variant: 'primary',
-      disabled: !product.inStock,
-    })(button);
-    return button;
-  };
-
   await Promise.all([
     // Sort By
     provider.render(SortBy, {})($productSort),
@@ -143,44 +120,22 @@ export default async function decorate(block) {
     })($viewFacets),
 
     // Facets
-    provider.render(Facets, {})($facets),
+    provider.render(Facets, {
+      slots: {
+        // Bucket label without the result count (as on the source store)
+        FacetBucketLabel: (ctx) => {
+          const label = document.createElement('span');
+          label.textContent = ctx.data.title;
+          // replaceWith: the default label is "<title> (<count>)" in one text node; the count
+          // cannot be removed with CSS, so the label is replaced by the title alone.
+          ctx.replaceWith(label);
+        },
+      },
+    })($facets),
     // Product List
     provider.render(SearchResults, {
       routeProduct: (product) => getProductLink(product.urlKey, product.sku),
-      slots: {
-        ProductImage: (ctx) => {
-          const { product, defaultImageProps } = ctx;
-          const anchorWrapper = document.createElement('a');
-          anchorWrapper.href = getProductLink(product.urlKey, product.sku);
-
-          tryRenderAemAssetsImage(ctx, {
-            alias: product.sku,
-            imageProps: defaultImageProps,
-            wrapper: anchorWrapper,
-            params: {
-              width: defaultImageProps.width,
-              height: defaultImageProps.height,
-            },
-          });
-        },
-        ProductActions: (ctx) => {
-          const actionsWrapper = document.createElement('div');
-          actionsWrapper.className = 'product-discovery-product-actions';
-          // Add to Cart Button
-          const addToCartBtn = getAddToCartButton(ctx.product);
-          addToCartBtn.className = 'product-discovery-product-actions__add-to-cart';
-          // Wishlist Button
-          const $wishlistToggle = document.createElement('div');
-          $wishlistToggle.classList.add('product-discovery-product-actions__wishlist-toggle');
-          wishlistRender.render(WishlistToggle, {
-            product: ctx.product,
-            variant: 'tertiary',
-          })($wishlistToggle);
-          actionsWrapper.appendChild(addToCartBtn);
-          actionsWrapper.appendChild($wishlistToggle);
-          ctx.replaceWith(actionsWrapper);
-        },
-      },
+      slots: getProductTileSlots(labels),
     })($productList),
   ]);
 
@@ -193,11 +148,14 @@ export default async function decorate(block) {
     // Results Info
     $resultInfo.innerHTML = payload.request?.phrase
       ? `${totalCount} results found for <strong>"${payload.request.phrase}"</strong>.`
-      : `${totalCount} results found.`;
+      : `${totalCount} Results`;
 
-    // Update the view facets button with the number of filters
-    if (payload.request.filter.length > 0) {
-      $viewFacets.querySelector('button').setAttribute('data-count', payload.request.filter.length);
+    // Update the view facets button with the number of shopper-selected filters
+    // (the category and visibility filters are always present and are not counted)
+    const selectedCount = (payload.request?.filter || [])
+      .filter((f) => !['categoryPath', 'visibility'].includes(f.attribute)).length;
+    if (selectedCount > 0) {
+      $viewFacets.querySelector('button').setAttribute('data-count', selectedCount);
     } else {
       $viewFacets.querySelector('button').removeAttribute('data-count');
     }

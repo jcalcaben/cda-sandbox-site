@@ -1,0 +1,105 @@
+/*
+ * cards-overlay: Venia home category callouts (values from source computed styles).
+ * Source rows sit 32px apart (row-gap: 2rem); the callouts touch the hero above.
+ */
+.cards-overlay {
+  margin-bottom: 32px;
+  padding: 0 16px;
+}
+
+.cards-overlay ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px;
+}
+
+.cards-overlay .cards-overlay-card {
+  position: relative;
+  flex: 0 0 100%;
+  box-sizing: border-box;
+  max-width: 640px;
+  height: 280px;
+}
+
+.cards-overlay .cards-overlay-card-image {
+  position: absolute;
+  inset: 0;
+  line-height: 0;
+}
+
+.cards-overlay .cards-overlay-card-image picture,
+.cards-overlay .cards-overlay-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.cards-overlay .cards-overlay-card-image img {
+  object-fit: cover;
+  object-position: 0 0;
+}
+
+.cards-overlay .cards-overlay-card-body {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 256px;
+  height: 104px;
+  padding: 0 24px;
+  background-color: rgb(27 37 44);
+  border-bottom: 8px solid var(--venia-brand-700);
+  color: #fff;
+  text-align: left;
+  line-height: 1.5;
+  overflow-wrap: break-word;
+  transform: translate3d(0, 8px, 0);
+}
+
+.cards-overlay .cards-overlay-card-body h2 {
+  margin: 16px 0 8px;
+  color: #fff;
+  font-family: var(--heading-font-family);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 30px;
+}
+
+.cards-overlay .cards-overlay-card-body p {
+  margin: 0;
+  color: #fff;
+  font-family: var(--body-font-family);
+  font-size: 14px;
+  line-height: 21px;
+}
+
+.cards-overlay .cards-overlay-card-linked a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+@media (min-width: 900px) {
+  .cards-overlay {
+    padding: 0;
+  }
+
+  .cards-overlay ul {
+    flex-wrap: nowrap;
+  }
+
+  .cards-overlay .cards-overlay-card {
+    flex: 1 1 0;
+    max-width: none;
+  }
+
+  .cards-overlay .cards-overlay-card-body {
+    transform: translate3d(16px, 8px, 0);
+  }
+}

@@ -1,0 +1,126 @@
+/* columns-banner: photo beside a dark text panel (Venia home "banner b") */
+.columns-banner {
+  padding: 0 16px;
+}
+
+.columns-banner .columns-banner-row {
+  display: flex;
+  flex-flow: row wrap;
+  text-align: center;
+}
+
+.columns-banner .columns-banner-img-col {
+  box-sizing: border-box;
+  flex-basis: 100%;
+  align-self: center;
+  min-height: 368px;
+  line-height: 0;
+}
+
+.columns-banner .columns-banner-img-col picture {
+  display: block;
+  height: 100%;
+}
+
+.columns-banner .columns-banner-img-col img {
+  display: block;
+  width: 100%;
+  height: 368px;
+  object-fit: cover;
+  object-position: 50% 50%;
+}
+
+.columns-banner .columns-banner-text-col {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  flex-basis: 100%;
+  min-width: 0;
+  min-height: 400px;
+  margin: 0 16px;
+  padding: 80px 16px;
+  background-color: rgb(27 37 44);
+  color: #fff;
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.columns-banner .columns-banner-text-col h2 {
+  margin: 16px 0 8px;
+  color: #fff;
+  font-family: var(--heading-font-family);
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 50px;
+}
+
+.columns-banner .columns-banner-text-col p {
+  margin: 0 0 16px;
+  color: #fff;
+}
+
+.columns-banner .columns-banner-text-col p:has(a) {
+  margin: 0;
+}
+
+/* Venia white outlined pill CTA */
+main .columns-banner .columns-banner-text-col a:any-link {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 192px;
+  height: 40px;
+  margin: 12px 12px 0 0;
+  padding: 0;
+  border: 2px solid #fff;
+  border-radius: 20px;
+  background-color: transparent;
+  color: #fff;
+  font: var(--button-font);
+  letter-spacing: var(--button-letter-spacing);
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+main .columns-banner .columns-banner-text-col a:any-link:hover {
+  color: #fff;
+  text-decoration: none;
+}
+
+main .columns-banner .columns-banner-text-col a:any-link:focus-visible {
+  color: #fff;
+  text-decoration: none;
+  box-shadow: rgb(31 57 255 / 30%) -6px 6px 0 0;
+}
+
+@media (min-width: 600px) {
+  .columns-banner .columns-banner-text-col {
+    padding: 80px;
+  }
+}
+
+@media (min-width: 900px) {
+  .columns-banner {
+    padding: 0;
+  }
+
+  .columns-banner .columns-banner-row {
+    flex-wrap: nowrap;
+    text-align: left;
+  }
+
+  .columns-banner .columns-banner-img-col,
+  .columns-banner .columns-banner-text-col {
+    flex: 0 1 auto;
+    width: 100%;
+  }
+
+  .columns-banner .columns-banner-text-col {
+    align-self: stretch;
+    margin: 0;
+  }
+}

@@ -2,7 +2,8 @@
 import { events } from '@dropins/tools/event-bus.js';
 
 import { tryRenderAemAssetsImage } from '@dropins/tools/lib/aem/assets.js';
-import { getMetadata } from '../../scripts/aem.js';
+import { getMetadata, loadSections } from '../../scripts/aem.js';
+import { decorateMain } from '../../scripts/scripts.js';
 import { loadFragment } from '../fragment/fragment.js';
 import { fetchPlaceholders, getProductLink, rootLink } from '../../scripts/commerce.js';
 
@@ -126,32 +127,73 @@ function toggleMenu(nav, navSections, forceExpanded = null) {
   }
 }
 
-const subMenuHeader = document.createElement('div');
-subMenuHeader.classList.add('submenu-header');
-subMenuHeader.innerHTML = '<h5 class="back-link">All Categories</h5><hr />';
+/**
+ * Loads the nav fragment: the local workspace copy first (/content), then the
+ * published site root (DA/EDS). Relative image paths are resolved against the
+ * fragment URL so they work on every page depth.
+ * @returns {Promise<HTMLElement|null>} decorated fragment root
+ */
+async function loadNavFragment() {
+  let base = '/content/nav';
+  let resp = await fetch('/content/nav.plain.html');
+  if (!resp.ok) {
+    base = '/nav';
+    resp = await fetch('/nav.plain.html');
+  }
+  if (!resp.ok) return null;
+
+  const doc = new DOMParser().parseFromString(await resp.text(), 'text/html');
+  const baseUrl = new URL(base, window.location);
+  doc.querySelectorAll('img[src]').forEach((img) => {
+    const src = img.getAttribute('src');
+    if (!/^(\/|[a-z]+:)/i.test(src)) img.setAttribute('src', new URL(src, baseUrl).pathname);
+  });
+
+  const main = document.createElement('main');
+  main.append(...doc.body.childNodes);
+  decorateMain(main);
+  await loadSections(main);
+  return main;
+}
+
+/**
+ * Reads the tool labels authored in the nav tools section (one list item per tool)
+ * @param {Element} navTools The tools section
+ * @returns {string[]} labels in authored order
+ */
+function readToolLabels(navTools) {
+  const labelsList = [...navTools.querySelectorAll('li')].map((li) => li.textContent.trim());
+  navTools.querySelectorAll('.default-content-wrapper').forEach((wrapper) => wrapper.remove());
+  return labelsList;
+}
 
 /**
  * Sets up the submenu
  * @param {navSection} navSection The nav section element
+ * @param {string} allLabel Prefix of the mobile "All <category>" link (e.g. "All")
  */
-function setupSubmenu(navSection) {
+function setupSubmenu(navSection, allLabel) {
   if (navSection.querySelector('ul')) {
-    let label;
-    if (navSection.childNodes.length) {
-      [label] = navSection.childNodes;
-    }
+    const label = navSection.querySelector(':scope > a, :scope > p') || navSection.firstChild;
 
     const submenu = navSection.querySelector('ul');
     const wrapper = document.createElement('div');
-    const header = subMenuHeader.cloneNode(true);
-    const title = document.createElement('h6');
-    title.classList.add('submenu-title');
-    title.textContent = label.textContent;
-
     wrapper.classList.add('submenu-wrapper');
-    wrapper.appendChild(header);
-    wrapper.appendChild(title);
-    wrapper.appendChild(submenu.cloneNode(true));
+    const items = submenu.cloneNode(true);
+    // each submenu link is a column heading in the panel (as on the source megamenu)
+    items.querySelectorAll(':scope > li > a').forEach((link) => link.classList.add('submenu-column-heading'));
+
+    // mobile drill-down starts with "All <category>" linking to the category itself
+    if (label?.tagName === 'A' && allLabel) {
+      const allItem = document.createElement('li');
+      allItem.className = 'submenu-all';
+      const allLink = document.createElement('a');
+      allLink.href = label.getAttribute('href');
+      allLink.textContent = `${allLabel} ${label.textContent.trim()}`;
+      allItem.append(allLink);
+      items.prepend(allItem);
+    }
+    wrapper.appendChild(items);
 
     navSection.appendChild(wrapper);
     navSection.removeChild(submenu);
@@ -170,15 +212,13 @@ export default async function decorate(block) {
   }
 
   // load nav as fragment
-  const navMeta = getMetadata('nav');
-  const navPath = navMeta ? new URL(navMeta, window.location).pathname : '/nav';
-  const fragment = await loadFragment(navPath);
+  const fragment = await loadNavFragment();
 
   // decorate nav DOM
   block.textContent = '';
   const nav = document.createElement('nav');
   nav.id = 'nav';
-  while (fragment.firstElementChild) nav.append(fragment.firstElementChild);
+  while (fragment?.firstElementChild) nav.append(fragment.firstElementChild);
 
   const classes = ['brand', 'sections', 'tools'];
   classes.forEach((c, i) => {
@@ -193,60 +233,51 @@ export default async function decorate(block) {
     brandLink.closest('.button-container').className = '';
   }
 
+  // tool / drawer labels authored in the nav tools section, in this order
+  const navTools = nav.querySelector('.nav-tools');
+  const [
+    searchLabel, signInLabel, cartLabel, mainMenuLabel, accountLabel, allLabel,
+  ] = readToolLabels(navTools);
+
   const navSections = nav.querySelector('.nav-sections');
   if (navSections) {
+    navSections.querySelector(':scope .default-content-wrapper > ul')?.classList.add('nav-list');
+    navSections
+      .querySelectorAll(':scope .default-content-wrapper > ul > li > a')
+      .forEach((link) => link.classList.add('nav-trigger'));
     navSections
       .querySelectorAll(':scope .default-content-wrapper > ul > li')
       .forEach((navSection) => {
         if (navSection.querySelector('ul')) navSection.classList.add('nav-drop');
-        setupSubmenu(navSection);
+        setupSubmenu(navSection, allLabel);
         navSection.addEventListener('click', (event) => {
-          if (event.target.tagName === 'A') return;
-          if (!isDesktop.matches) {
-            navSection.classList.toggle('active');
-          }
+          if (isDesktop.matches || !navSection.classList.contains('nav-drop')) return;
+          // mobile: the category label drills into its submenu; submenu links navigate
+          const trigger = event.target.closest('a');
+          if (trigger && !trigger.classList.contains('nav-trigger')) return;
+          event.preventDefault();
+          navSection.classList.add('active');
+          nav.classList.add('nav-submenu-open');
+          // the main list is hidden while a category is open: move focus into the category
+          // so focus is not lost (which would close the menu)
+          navSection.querySelector('.submenu-wrapper a')?.focus();
         });
+        // desktop: hover opens the submenu panel (no page overlay, as on the source site)
         navSection.addEventListener('mouseenter', () => {
           toggleAllNavSections(navSections);
-          if (isDesktop.matches) {
-            if (!navSection.classList.contains('nav-drop')) {
-              overlay.classList.remove('show');
-              return;
-            }
+          if (isDesktop.matches && navSection.classList.contains('nav-drop')) {
             navSection.setAttribute('aria-expanded', 'true');
-            overlay.classList.add('show');
           }
         });
       });
   }
-
-  const navTools = nav.querySelector('.nav-tools');
-
-  /** Wishlist */
-  const wishlist = document.createRange().createContextualFragment(`
-     <div class="wishlist-wrapper nav-tools-wrapper">
-       <button type="button" class="nav-wishlist-button" aria-label="Wishlist"></button>
-       <div class="wishlist-panel nav-tools-panel"></div>
-     </div>
-   `);
-
-  navTools.append(wishlist);
-
-  const wishlistButton = navTools.querySelector('.nav-wishlist-button');
-
-  const wishlistMeta = getMetadata('wishlist');
-  const wishlistPath = wishlistMeta ? new URL(wishlistMeta, window.location).pathname : '/wishlist';
-
-  wishlistButton.addEventListener('click', () => {
-    window.location.href = rootLink(wishlistPath);
-  });
 
   /** Mini Cart */
   const excludeMiniCartFromPaths = ['/checkout'];
 
   const minicart = document.createRange().createContextualFragment(`
      <div class="minicart-wrapper nav-tools-wrapper">
-       <button type="button" class="nav-cart-button" aria-label="Cart"></button>
+       <button type="button" class="nav-cart-button" aria-label="${cartLabel || 'Cart'}"></button>
        <div class="minicart-panel nav-tools-panel"></div>
      </div>
    `);
@@ -347,7 +378,7 @@ export default async function decorate(block) {
   /** Search */
   const searchFragment = document.createRange().createContextualFragment(`
   <div class="search-wrapper nav-tools-wrapper">
-    <button type="button" class="nav-search-button">Search</button>
+    <button type="button" class="nav-search-button"><span class="nav-tools-label">${searchLabel || 'Search'}</span></button>
     <div class="nav-search-input nav-search-panel nav-tools-panel">
       <form id="search-bar-form"></form>
       <div class="search-bar-result" style="display: none;"></div>
@@ -470,7 +501,6 @@ export default async function decorate(block) {
   navTools.querySelector('.nav-search-button').addEventListener('click', () => {
     if (isDesktop.matches) {
       toggleAllNavSections(navSections);
-      overlay.classList.remove('show');
     }
   });
 
@@ -508,14 +538,15 @@ export default async function decorate(block) {
   navWrapper.addEventListener('mouseout', (e) => {
     if (isDesktop.matches && !nav.contains(e.relatedTarget)) {
       toggleAllNavSections(navSections);
-      overlay.classList.remove('show');
     }
   });
 
-  window.addEventListener('resize', () => {
+  // crossing the desktop/mobile breakpoint closes any open menu and resets the hamburger
+  isDesktop.addEventListener('change', () => {
     navWrapper.classList.remove('active');
     overlay.classList.remove('show');
-    toggleMenu(nav, navSections, false);
+    navSections?.querySelectorAll('.nav-drop.active').forEach((drop) => drop.classList.remove('active'));
+    toggleAllNavSections(navSections);
   });
 
   // hamburger for mobile
@@ -523,11 +554,38 @@ export default async function decorate(block) {
   hamburger.classList.add('nav-hamburger');
   hamburger.innerHTML = `<button type="button" aria-controls="nav" aria-label="Open navigation">
       <span class="nav-hamburger-icon"></span>
-    </button>`;
-  hamburger.addEventListener('click', () => {
+    </button>
+    <span class="nav-drawer-title"></span>`;
+  hamburger.querySelector('.nav-drawer-title').textContent = mainMenuLabel || '';
+  const hamburgerButton = hamburger.querySelector('button');
+
+  function closeSubmenus() {
+    navSections?.querySelectorAll('.nav-drop.active').forEach((drop) => drop.classList.remove('active'));
+    nav.classList.remove('nav-submenu-open');
+  }
+
+  function toggleDrawer() {
+    closeSubmenus();
     navWrapper.classList.toggle('active');
     overlay.classList.toggle('show');
     toggleMenu(nav, navSections);
+  }
+
+  hamburgerButton.addEventListener('click', () => {
+    // inside an open category the button is "back" (as on the source drawer)
+    if (!isDesktop.matches && nav.classList.contains('nav-submenu-open')) {
+      closeSubmenus();
+      hamburgerButton.setAttribute('aria-label', 'Close navigation');
+      return;
+    }
+    toggleDrawer();
+  });
+  navSections?.addEventListener('click', () => {
+    if (nav.classList.contains('nav-submenu-open')) hamburgerButton.setAttribute('aria-label', 'Back');
+  });
+  // tapping the page mask closes the drawer
+  overlay.addEventListener('click', () => {
+    if (!isDesktop.matches && nav.getAttribute('aria-expanded') === 'true') toggleDrawer();
   });
   nav.prepend(hamburger);
   nav.setAttribute('aria-expanded', 'false');
@@ -539,5 +597,14 @@ export default async function decorate(block) {
     navSections,
     () => !isDesktop.matches && toggleMenu(nav, navSections, false),
   );
-  renderAuthDropdown(navTools);
+  renderAuthDropdown(navTools, { signInLabel });
+  // mobile drawer footer reads "Account ... Sign In"
+  if (accountLabel) {
+    const account = document.createElement('span');
+    account.className = 'nav-drawer-account';
+    account.textContent = accountLabel;
+    navTools.querySelector('.dropdown-wrapper')?.prepend(account);
+  }
+  // source order of the tools: Search, Sign In, Cart
+  navTools.append(navTools.querySelector('.minicart-wrapper'));
 }

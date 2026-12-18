@@ -208,7 +208,8 @@ export default async function decorate(block) {
     })($gallery),
 
     // Header
-    pdpRendered.render(ProductHeader, {})($header),
+    // Venia does not show the SKU under the product name
+    pdpRendered.render(ProductHeader, { hideSku: true })($header),
 
     // Price
     pdpRendered.render(ProductPrice, {})($price),

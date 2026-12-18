@@ -1,0 +1,16 @@
+{
+  "status": "success",
+  "url": "https://venia.magento.com/",
+  "path": "index",
+  "timestamp": "2026-12-18T14:43:03.277Z",
+  "title": "Home Page - Venia - Default Store View",
+  "template": "home",
+  "blocks": [
+    "carousel-hero",
+    "cards-overlay",
+    "columns-feature",
+    "columns-banner",
+    "product-carousel"
+  ],
+  "importScript": "ba236b3f2909"
+}
