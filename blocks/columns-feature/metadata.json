@@ -1,0 +1,12 @@
+{
+  "variantName": "columns-feature",
+  "baseBlock": "columns",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": "White page band holding the hero slider, category callouts and two promo banners; spacing between rows only, no background change at section level (dark panel belongs to the columns block cell).",
+  "contentPattern": "Two-column promo: left text (H2 'Make a Statement in Signature Heels', H3 subheading, paragraph, two outlined CTAs 'Shop Heels', 'Shop All Shoes'), right product photo of heels.",
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Text-and-image promo: one row, two cells. Text cell holds H2, optional H3, copy and one or more CTA links; the other cell holds a single product image.",
+  "reuseGuidance": "Use for side-by-side promo copy and a free-floating image on a light background.",
+  "sourceUrl": "https://venia.magento.com/"
+}

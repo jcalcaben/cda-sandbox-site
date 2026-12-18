@@ -589,6 +589,16 @@
           }
         },
         {
+          "title": "Product Carousel",
+          "id": "product-carousel",
+          "model": "product-carousel",
+          "plugins": {
+            "da": {
+              "type": "key-value-block"
+            }
+          }
+        },
+        {
           "title": "Product List Page",
           "id": "product-list-page",
           "model": "product-list-page",

@@ -1,0 +1,258 @@
+/*
+ * Product carousel: SearchResults (product discovery drop-in) laid out as a
+ * horizontal scroll-snap track. Values from https://venia.magento.com/ (.venia-home-products):
+ * tiles touch (no column gap), 2 / 3 / 4 / 5 visible at <641 / 641 / 961 / 1280px.
+ */
+.product-carousel {
+  --product-carousel-visible: 2;
+
+  position: relative;
+}
+
+.product-carousel .product-carousel__track {
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+
+.product-carousel .product-carousel__track::-webkit-scrollbar {
+  display: none;
+}
+
+/* SearchResults wraps the grid in a header / grid / footer grid; the empty header/footer add no space */
+.product-carousel .product-carousel__track .product-discovery-product-list {
+  display: block;
+}
+
+.product-carousel .product-carousel__track .product-discovery-product-list__header:empty,
+.product-carousel .product-carousel__track .product-discovery-product-list__footer:empty {
+  display: none;
+}
+
+/* Lay the drop-in's result grid out as a single horizontal row */
+.product-carousel .product-carousel__track .product-discovery-product-list__grid {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-columns: none;
+  grid-auto-columns: calc(100% / var(--product-carousel-visible));
+  gap: 0;
+  margin: 0;
+}
+
+/* Tile: image, name, price, actions in a single column with 8px rows */
+.product-carousel .product-carousel__track .dropin-product-item-card {
+  display: grid;
+  grid-template-columns: 100%;
+  align-content: start;
+  row-gap: 8px;
+  min-width: 0;
+  scroll-snap-align: start;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+
+.product-carousel .dropin-product-item-card__image-container,
+.product-carousel .dropin-product-item-card__image {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+}
+
+.product-carousel .dropin-product-item-card__image a {
+  display: block;
+}
+
+/* Venia: 4:5 image box with 16px above and below, image contained */
+.product-carousel .dropin-product-item-card__image img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  margin: 16px 0;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.product-carousel .dropin-product-item-card__content {
+  display: grid;
+  grid-template-columns: 100%;
+  gap: 8px 0;
+  padding: 0;
+  margin: 0;
+}
+
+.product-carousel .dropin-product-item-card__title,
+.product-carousel .dropin-product-item-card__title a:any-link {
+  margin: 0;
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+  color: var(--venia-gray-900);
+  text-decoration: none;
+}
+
+.product-carousel .dropin-product-item-card__price,
+.product-carousel .dropin-product-item-card__price a:any-link,
+.product-carousel .dropin-product-item-card__price .product-price,
+.product-carousel .dropin-product-item-card__price .dropin-price-range,
+.product-carousel .dropin-product-item-card__price .dropin-price {
+  margin: 0;
+  font-family: var(--body-font-family);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--venia-gray-900);
+  text-decoration: none;
+}
+
+.product-carousel .dropin-product-item-card__action {
+  margin: 0;
+}
+
+/* Actions: add to cart + wishlist heart, 24px apart, 48px row (Venia actions grid) */
+.product-carousel .product-discovery-product-actions {
+  display: grid;
+  grid-template-columns: auto minmax(48px, auto);
+  align-items: center;
+  column-gap: 24px;
+  min-height: 48px;
+}
+
+.product-carousel .product-discovery-product-actions__add-to-cart {
+  min-width: 0;
+}
+
+.product-carousel .product-discovery-product-actions__add-to-cart .dropin-button {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-width: 98px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 24px;
+  border: 2px solid var(--venia-brand-600);
+  border-radius: 9999px;
+  background-color: var(--venia-brand-600);
+  color: #fff;
+  font-family: var(--body-font-family);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 17.5px;
+  letter-spacing: normal;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.256s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.256s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.product-carousel .product-discovery-product-actions__add-to-cart .dropin-button:hover {
+  border-color: var(--venia-brand-800);
+  background-color: var(--venia-brand-800);
+  color: #fff;
+  text-decoration: none;
+}
+
+.product-carousel .product-discovery-product-actions__add-to-cart .dropin-button:focus-visible {
+  outline: none;
+  box-shadow: -6px 6px 0 0 var(--venia-brand-100);
+}
+
+.product-carousel .product-discovery-product-actions__add-to-cart .dropin-button .dropin-icon {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+
+/* Below 480px Venia shows the cart icon only; label stays available to assistive tech */
+.product-carousel .product-discovery-product-actions__add-to-cart .dropin-button span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.product-carousel .product-discovery-product-actions__wishlist-toggle .dropin-iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 48px;
+  height: 48px;
+  padding: 0;
+  color: var(--venia-gray-900);
+}
+
+.product-carousel .product-discovery-product-actions__wishlist-toggle .dropin-iconButton .dropin-icon {
+  width: 20px;
+  height: 20px;
+  color: var(--venia-gray-900);
+}
+
+/* Progress bar: Venia slick-dots bar — 8px, gray-400 track, darker active part, 16px above and below */
+.product-carousel .product-carousel__progress {
+  position: relative;
+  height: 8px;
+  max-width: none;
+  margin: 16px 0;
+  background: var(--venia-gray-400);
+}
+
+.product-carousel .product-carousel__progress-thumb {
+  position: absolute;
+  inset-block: 0;
+  left: var(--product-carousel-thumb-offset, 0);
+  width: var(--product-carousel-thumb-size, 100%);
+  background: #767b7f;
+}
+
+.product-carousel .product-carousel__progress[hidden] {
+  display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .product-carousel .product-carousel__progress-thumb {
+    transition: left 0.15s ease-out;
+  }
+}
+
+@media (min-width: 480px) {
+  .product-carousel .product-discovery-product-actions__add-to-cart .dropin-button .dropin-icon {
+    display: none;
+  }
+
+  .product-carousel .product-discovery-product-actions__add-to-cart .dropin-button span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+@media (min-width: 641px) {
+  .product-carousel {
+    --product-carousel-visible: 3;
+  }
+}
+
+@media (min-width: 961px) {
+  .product-carousel {
+    --product-carousel-visible: 4;
+  }
+}
+
+@media (min-width: 1280px) {
+  .product-carousel {
+    --product-carousel-visible: 5;
+  }
+}

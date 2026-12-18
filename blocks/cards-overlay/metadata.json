@@ -1,0 +1,12 @@
+{
+  "variantName": "cards-overlay",
+  "baseBlock": "cards",
+  "canonicalModel": "standalone",
+  "visualCharacteristics": "White page band holding the hero slider, category callouts and two promo banners; spacing between rows only, no background change at section level (dark panel belongs to the columns block cell).",
+  "contentPattern": "Three look-alike category callouts (Shop Women, Shop Men, What's New): background photo with an overlaid dark caption box (H2 + short paragraph, blue bottom border). No links in source.",
+  "options": [],
+  "memberVariantIds": [],
+  "usage": "Row of image callouts with a caption box overlapping the lower-right of each image. One row per card: cell 1 image, cell 2 heading + short text (optional single link makes the card clickable).",
+  "reuseGuidance": "Use when each card is an image with a caption overlapping it. For classic image-above-text cards use cards.",
+  "sourceUrl": "https://venia.magento.com/"
+}

@@ -1,0 +1,56 @@
+/* Venia brand tokens (extracted from https://venia.magento.com/, see migration-work/brand.json) */
+:root {
+  /* fonts */
+  --body-font-family: muli, muli-fallback, sans-serif;
+  --heading-font-family: "Source Serif Pro", source-serif-fallback, georgia, serif;
+
+  /* Venia palette */
+  --venia-brand-100: #c2c8ff;
+  --venia-brand-400: #3d84ff;
+  --venia-brand-600: #2954ff;
+  --venia-brand-700: #1f39ff;
+  --venia-brand-800: #172bc4;
+  --venia-gray-50: #f9fafb;
+  --venia-gray-100: #f3f4f6;
+  --venia-gray-200: #e5e7eb;
+  --venia-gray-300: #d1d5db;
+  --venia-gray-400: #9ca3af;
+  --venia-gray-500: #6b7280;
+  --venia-gray-600: #4b5563;
+  --venia-gray-700: #374151;
+  --venia-gray-900: #111827;
+  --venia-heading-color: #172026;
+  --venia-green-600: #16a34a;
+  --venia-red-700: #b91c1c;
+  --venia-orange: #f59e0b;
+
+  /* semantic */
+  --background-color: #fff;
+  --text-color: var(--venia-gray-900);
+  --heading-color: var(--venia-heading-color);
+  --link-color: var(--venia-gray-900);
+  --link-hover-color: var(--venia-brand-700);
+  --light-color: var(--venia-gray-100);
+  --dark-color: var(--venia-gray-900);
+  --border-color: var(--venia-gray-300);
+
+  /* layout */
+  --content-max-width: 1440px;
+  --content-gutter: 16px;
+  --section-spacing: 32px;
+
+  /* heading sizes (Venia uses the same sizes at all widths) */
+  --heading-font-size-xxl: 2.4rem; /* h1: Muli 24px (category / product titles) */
+  --heading-font-size-xl: 4rem; /* h2: Source Serif Pro 40px */
+  --heading-font-size-l: 1.8rem; /* h3: Muli 600 18px */
+  --heading-font-size-m: 1.6rem;
+  --heading-font-size-s: 1.4rem;
+  --heading-font-size-xs: 1.2rem;
+  --body-font-size: 1.6rem;
+  --body-line-height: 2.4rem;
+
+  /* buttons */
+  --button-radius: 9999px;
+  --button-font: normal normal 700 1.4rem/2.1rem var(--body-font-family);
+  --button-letter-spacing: 0.025rem;
+}

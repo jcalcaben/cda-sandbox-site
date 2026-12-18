@@ -459,6 +459,29 @@
     ]
   },
   {
+    "id": "product-carousel",
+    "fields": [
+      {
+        "component": "text",
+        "name": "skus",
+        "label": "SKUs",
+        "description": "Comma-separated list of product SKUs, shown in this order"
+      },
+      {
+        "component": "text",
+        "name": "urlpath",
+        "label": "Category URL Path",
+        "description": "Optional: category path from the catalog (used instead of or together with SKUs)"
+      },
+      {
+        "component": "number",
+        "name": "pagesize",
+        "label": "Number of products",
+        "description": "Optional: maximum number of products (default: number of SKUs, or 8)"
+      }
+    ]
+  },
+  {
     "id": "product-list-page",
     "fields": [
       {
